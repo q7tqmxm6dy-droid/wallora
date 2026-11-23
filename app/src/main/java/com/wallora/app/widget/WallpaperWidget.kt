@@ -31,13 +31,21 @@ import com.wallora.app.MainActivity
 import com.wallora.app.R
 import com.wallora.app.data.WallpaperCatalog
 
-/** Home-screen widget showing a random bundled wallpaper. */
+/**
+ * Home-screen widget showing a bundled wallpaper. "Shuffle" picks another one.
+ *
+ * The pick is kept in the widget's Glance state: [provideGlance] runs only when the session starts, so a pick made there
+ * never changed on later updates and Shuffle did nothing.
+ */
 class WallpaperWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val wallpaper = WallpaperCatalog.wallpapers.randomOrNull()
         val intent = Intent(context, MainActivity::class.java)
-        provideContent { WidgetContent(wallpaper?.resId, intent) }
+        provideContent {
+            val pickedId = androidx.glance.currentState(PICK)
+            val wallpaper = WallpaperCatalog.wallpaper(pickedId ?: "") ?: WallpaperCatalog.wallpapers.firstOrNull()
+            WidgetContent(wallpaper?.resId, intent)
+        }
     }
 
     @Composable
@@ -55,6 +63,7 @@ class WallpaperWidget : GlanceAppWidget() {
                     provider = ImageProvider(resId),
                     contentDescription = context.getString(R.string.wallpaper_label),
                     modifier = GlanceModifier.fillMaxSize(),
+                    contentScale = androidx.glance.layout.ContentScale.Crop,
                 )
             }
             Text(
@@ -65,27 +74,39 @@ class WallpaperWidget : GlanceAppWidget() {
                 ),
                 modifier = GlanceModifier.padding(10.dp),
             )
-            Text(
-                text = "Shuffle",
-                style = TextStyle(
-                    color = ColorProvider(Color.White),
-                    fontWeight = FontWeight.Bold,
-                ),
-                modifier = GlanceModifier
-                    .padding(10.dp)
-                    .clickable(actionRunCallback<ShuffleWallpaperAction>()),
-            )
+            // Bottom-right, so it no longer sits on top of the "Wallora" label.
+            Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+                Text(
+                    text = context.getString(R.string.create_shuffle),
+                    style = TextStyle(
+                        color = ColorProvider(Color.White),
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    modifier = GlanceModifier
+                        .padding(10.dp)
+                        .clickable(actionRunCallback<ShuffleWallpaperAction>()),
+                )
+            }
         }
+    }
+
+    companion object {
+        val PICK = androidx.datastore.preferences.core.stringPreferencesKey("picked_wallpaper")
     }
 }
 
-/** Tapping the widget shuffles to a different random wallpaper. */
+/** Tapping Shuffle picks a different random wallpaper and redraws the widget. */
 class ShuffleWallpaperAction : ActionCallback {
     override suspend fun onAction(
         context: Context,
         glanceId: GlanceId,
         parameters: ActionParameters,
     ) {
+        androidx.glance.appwidget.state.updateAppWidgetState(context, glanceId) { prefs ->
+            val current = prefs[WallpaperWidget.PICK]
+            val choices = WallpaperCatalog.wallpapers.filter { it.id != current }
+            choices.randomOrNull()?.let { prefs[WallpaperWidget.PICK] = it.id }
+        }
         WallpaperWidget().update(context, glanceId)
     }
 }

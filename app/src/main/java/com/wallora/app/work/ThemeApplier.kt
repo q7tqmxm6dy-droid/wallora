@@ -10,7 +10,9 @@ import com.wallora.app.data.WallpaperCatalog
 import com.wallora.app.util.WallpaperImages
 import com.wallora.app.util.WallpaperSetter
 import com.wallora.app.util.WallpaperTarget
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
  * The day/night switch for the wallpaper the user set: it is replaced by its light or dark version, in the same place
@@ -36,7 +38,10 @@ object ThemeApplier {
     /** The manual path: puts the right version on the phone right now. */
     suspend fun applyNow(context: Context): Outcome = apply(context, force = true)
 
-    private suspend fun apply(context: Context, force: Boolean): Outcome {
+    // Loading and setting a 4K picture is slow, so this never runs on the main thread, whoever calls it.
+    private suspend fun apply(context: Context, force: Boolean): Outcome = withContext(Dispatchers.IO) { applyBlocking(context, force) }
+
+    private suspend fun applyBlocking(context: Context, force: Boolean): Outcome {
         val prefs = PreferencesRepository(context)
         val (id, lastDark) = prefs.readAppliedTheme()
         if (id == null) return Outcome.NO_WALLPAPER
@@ -49,6 +54,11 @@ object ThemeApplier {
         // A live wallpaper is on the home screen: setting a still picture would replace it. Wallora's own animated scenes
         // already follow the Day & night setting themselves, so leave it alone.
         if (target != WallpaperTarget.LOCK && WallpaperManager.getInstance(context).wallpaperInfo != null) return Outcome.LIVE
+        // The user has since set another wallpaper somewhere else: don't bring the old one back at sunset.
+        if (!force && WallpaperSetter.changedElsewhere(context, target)) {
+            prefs.forgetApplied()
+            return Outcome.NO_WALLPAPER
+        }
 
         val wallpaper = resolve(context, id) ?: return Outcome.NO_WALLPAPER
         if (!wallpaper.hasDarkVariant) {

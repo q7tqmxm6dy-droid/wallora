@@ -473,6 +473,11 @@ class PreferencesRepository(private val context: Context) {
         }
     }
 
+    /** The wallpaper on the phone is no longer one of Wallora's: stop switching it between day and night. */
+    suspend fun forgetApplied() {
+        context.dataStore.edit { it.remove(Keys.CURRENT_WALLPAPER) }
+    }
+
     /** Which version is currently on the phone, without counting it as another wallpaper the user set. */
     suspend fun rememberThemeVariant(dark: Boolean) {
         context.dataStore.edit { it[Keys.LAST_DARK] = dark }

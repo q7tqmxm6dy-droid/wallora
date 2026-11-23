@@ -89,8 +89,9 @@ fun PairMakerScreen(
     val isPro by viewModel.isPro.collectAsStateWithLifecycle()
     val myPairs by viewModel.myPairs.collectAsStateWithLifecycle()
 
-    var lightUri by remember { mutableStateOf<Uri?>(null) }
-    var darkUri by remember { mutableStateOf<Uri?>(null) }
+    // Saveable: the screen is recreated on rotation and when the phone flips between light and dark mode.
+    var lightUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var darkUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     var auto by rememberSaveable { mutableStateOf(true) }
     var strength by rememberSaveable { mutableFloatStateOf(0.7f) }
     var title by rememberSaveable { mutableStateOf("") }

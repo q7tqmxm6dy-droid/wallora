@@ -20,7 +20,8 @@ object PairStore {
             val scale = maxSide.toFloat() / max(info.size.width, info.size.height)
             if (scale < 1f) decoder.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
         }
-        bitmap.copy(Bitmap.Config.ARGB_8888, false)
+        if (bitmap.config == Bitmap.Config.ARGB_8888) bitmap
+        else bitmap.copy(Bitmap.Config.ARGB_8888, false).also { bitmap.recycle() }
     }.getOrNull()
 
     /** Centre-crops to the phone shape (9:16) and scales to [width] x [height]. */

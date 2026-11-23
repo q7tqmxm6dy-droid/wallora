@@ -34,7 +34,15 @@ import kotlinx.coroutines.launch
  * re-applies the variant of the current wallpaper that matches the new theme.
  * Also makes sure the daily rotation job is scheduled after a reboot/update.
  */
-class WalloraApp : Application(), ImageLoaderFactory {
+class WalloraApp : Application(), ImageLoaderFactory, androidx.work.Configuration.Provider {
+
+    /**
+     * WorkManager gets its own JobScheduler id range. By default it numbers jobs from 0 upward, so after enough
+     * scheduled work it would reuse [com.wallora.app.work.ThemeWatchJobService]'s fixed id (4201) and silently
+     * replace the dark-mode watcher. The default initializer is removed in the manifest so this config is used.
+     */
+    override val workManagerConfiguration: androidx.work.Configuration
+        get() = androidx.work.Configuration.Builder().setJobSchedulerJobIdRange(10_000, 1_000_000).build()
 
     /**
      * One shared image loader: a quarter of the app's memory for decoded bitmaps and a 256 MB disk cache, so cloud

@@ -364,4 +364,6 @@
     <string name="account_err_network">No connection. Try again when you\'re online.</string>
     <string name="account_err_recent">For safety, sign in again and then delete your account.</string>
     <string name="account_err_other">Couldn\'t sign in. Please try again.</string>
+    <string name="collection_empty_hint">Nothing here yet. Open a wallpaper and tap “%1$s”.</string>
+    <string name="push_default_body">Fresh wallpapers are waiting for you in Wallora.</string>
 </resources>

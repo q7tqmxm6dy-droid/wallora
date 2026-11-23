@@ -2,7 +2,6 @@ package com.wallora.app
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -186,13 +185,14 @@ private fun SharedImageDialog(uri: Uri, onDismiss: () -> Unit) {
     fun apply(target: WallpaperTarget) {
         busy = true
         scope.launch {
-            val bitmap = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
-                }.getOrNull()
+            val applied = withContext(Dispatchers.IO) {
+                val bitmap = com.wallora.app.util.PairStore.decode(context, uri, 3840)
+                val ok = bitmap != null && WallpaperSetter.apply(context, bitmap, target)
+                bitmap?.recycle()
+                // A photo of the user's own is not a Wallora pair: the day/night switch must leave it alone.
+                if (ok) com.wallora.app.data.PreferencesRepository(context).forgetApplied()
+                ok
             }
-            val applied = bitmap != null && WallpaperSetter.apply(context, bitmap, target)
-            bitmap?.recycle()
             Toast.makeText(
                 context,
                 if (applied) msgApplied else msgSetFailed,

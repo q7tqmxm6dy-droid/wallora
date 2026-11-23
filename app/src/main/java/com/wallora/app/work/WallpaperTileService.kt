@@ -24,8 +24,9 @@ class WallpaperTileService : TileService() {
             val dark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES
             val bitmap = WallpaperImages.loadBitmap(context, wallpaper, dark) ?: return@launch
-            WallpaperSetter.apply(context, bitmap, WallpaperTarget.HOME)
+            val applied = WallpaperSetter.apply(context, bitmap, WallpaperTarget.HOME)
             bitmap.recycle()
+            if (applied) com.wallora.app.data.PreferencesRepository(context).rememberApplied(wallpaper.id, dark, WallpaperTarget.HOME.name)
         }
     }
 }

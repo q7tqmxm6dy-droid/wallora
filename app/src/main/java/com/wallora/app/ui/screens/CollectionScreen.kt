@@ -52,7 +52,7 @@ fun CollectionScreen(
     ) { innerPadding ->
         if (items.isEmpty()) {
             Text(
-                text = "Nothing here yet — open a wallpaper and tap \"Add to collection\".",
+                text = stringResource(R.string.collection_empty_hint, stringResource(R.string.add_to_collection)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier

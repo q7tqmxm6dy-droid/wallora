@@ -225,7 +225,8 @@ fun WalloraApp(
             ) { entry ->
                 CollectionScreen(
                     viewModel = viewModel,
-                    name = android.net.Uri.decode(entry.arguments?.getString("collectionName").orEmpty()),
+                    // Navigation already decodes the argument; decoding again broke album names containing "%".
+                    name = entry.arguments?.getString("collectionName").orEmpty(),
                     dark = darkTheme,
                     onBack = { navController.popBackStack() },
                     onOpenWallpaper = { navController.navigate(Routes.detail(it)) },

@@ -326,4 +326,6 @@
         <item quantity="many">Hay %d fondos nuevos listos para poner.</item>
         <item quantity="other">Hay %d fondos nuevos listos para poner.</item>
     </plurals>
+    <string name="collection_empty_hint">Aún no hay nada aquí. Abre un fondo y toca «%1$s».</string>
+    <string name="push_default_body">Hay fondos nuevos esperándote en Wallora.</string>
 </resources>

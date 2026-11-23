@@ -350,4 +350,6 @@
     <string name="account_err_network">אין חיבור. נסו שוב כשתהיו מחוברים.</string>
     <string name="account_err_recent">מטעמי אבטחה, התחברו שוב ואז מחקו את החשבון.</string>
     <string name="account_err_other">ההתחברות נכשלה. נסו שוב.</string>
+    <string name="collection_empty_hint">אין כאן עדיין כלום. פתחו טפט והקישו על „%1$s”.</string>
+    <string name="push_default_body">טפטים חדשים מחכים לכם ב-Wallora.</string>
 </resources>

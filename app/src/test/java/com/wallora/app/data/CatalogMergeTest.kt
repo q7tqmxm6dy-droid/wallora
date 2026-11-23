@@ -66,7 +66,7 @@ class CatalogMergeTest {
 
         val merged = mergeCatalog(listOf(cloud4k), listOf(bundledPhoto))
 
-        assertEquals(listOf("auto-id-123"), merged.map { it.id })
+        assertEquals(listOf("photo_lake"), merged.map { it.id }) // keeps the id favourites and albums use
         assertTrue(merged.single().uhd)
     }
 

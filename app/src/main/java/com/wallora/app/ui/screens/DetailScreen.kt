@@ -160,18 +160,20 @@ fun DetailScreen(
         viewModel.recordViewed(wallpaper.id)
     }
 
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+
     fun notify(message: String) {
         scope.launch { snackbarHostState.showSnackbar(message) }
     }
 
     /** Loads the wallpaper and applies the selected look. */
-    suspend fun loadProcessed(): Bitmap? {
+    suspend fun loadProcessed(): Bitmap? = withContext(Dispatchers.Default) {
         // Setting or saving a wallpaper uses the version the Day & night setting calls for (the phone's real
         // day/night in Auto mode, or the chosen Light/Dark), not the app's own theme choice.
-        val raw = WallpaperImages.loadBitmap(context, wallpaper, ThemeApplier.effectiveDark(context)) ?: return null
+        val raw = WallpaperImages.loadBitmap(context, wallpaper, ThemeApplier.effectiveDark(context)) ?: return@withContext null
         val processed = ImageEffects.apply(effect, raw, strength)
         if (processed !== raw) raw.recycle()
-        return processed
+        processed
     }
 
     LaunchedEffect(wallpaper.id, dark) {
@@ -211,12 +213,15 @@ fun DetailScreen(
         busy = true
         scope.launch {
             val bitmap = loadProcessed()
-            val out = if (bitmap != null && maxWidth != null && bitmap.width > maxWidth) {
-                val h = (bitmap.height * maxWidth.toFloat() / bitmap.width).toInt()
-                Bitmap.createScaledBitmap(bitmap, maxWidth, h, true).also { if (it !== bitmap) bitmap.recycle() }
-            } else bitmap
+            val out = withContext(Dispatchers.Default) {
+                if (bitmap != null && maxWidth != null && bitmap.width > maxWidth) {
+                    val h = (bitmap.height * maxWidth.toFloat() / bitmap.width).toInt()
+                    Bitmap.createScaledBitmap(bitmap, maxWidth, h, true).also { if (it !== bitmap) bitmap.recycle() }
+                } else bitmap
+            }
             val name = if (maxWidth != null) "${wallpaper.id}_${maxWidth}w" else wallpaper.id
-            val saved = out != null && ImageSaver.saveToGallery(context, out, name)
+            // JPEG-encoding a 4K picture and writing it takes a while: never on the main thread.
+            val saved = out != null && withContext(Dispatchers.IO) { ImageSaver.saveToGallery(context, out, name) }
             val w = out?.width ?: 0
             val h = out?.height ?: 0
             out?.recycle()
@@ -232,7 +237,7 @@ fun DetailScreen(
         scope.launch {
             val bitmap = loadProcessed()
             if (bitmap != null) {
-                ShareUtils.share(context, bitmap, wallpaper.id)
+                withContext(Dispatchers.IO) { ShareUtils.share(context, bitmap, wallpaper.id) }
                 bitmap.recycle()
             } else {
                 notify(msgLoadFailed)
@@ -247,7 +252,8 @@ fun DetailScreen(
         busy = true
         scope.launch {
             val bitmap = loadProcessed()
-            val applied = bitmap != null && WallpaperSetter.apply(context, bitmap, target)
+            // setBitmap compresses the whole picture synchronously: keep it off the main thread.
+            val applied = bitmap != null && withContext(Dispatchers.IO) { WallpaperSetter.apply(context, bitmap, target) }
             bitmap?.recycle()
             Analytics.log(
                 context,
@@ -272,7 +278,7 @@ fun DetailScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .pointerInput(wallpaper.id, catalogue) {
+            .pointerInput(wallpaper.id, catalogue, rtl) {
                 coroutineScope {
                     launch {
                         var total = 0f
@@ -282,8 +288,9 @@ fun DetailScreen(
                                 val width = size.width.toFloat()
                                 val next = when {
                                     pageIndex < 0 || swapping -> null // own pairs are not in the browse list
-                                    total < -140f -> catalogue.getOrNull(pageIndex + 1)
-                                    total > 140f -> catalogue.getOrNull(pageIndex - 1)
+                                    // Arabic and Hebrew read right to left, so there the next wallpaper comes from the left.
+                                    (if (rtl) total > 140f else total < -140f) -> catalogue.getOrNull(pageIndex + 1)
+                                    (if (rtl) total < -140f else total > 140f) -> catalogue.getOrNull(pageIndex - 1)
                                     else -> null
                                 }
                                 if (next == null) {
@@ -314,8 +321,9 @@ fun DetailScreen(
                             onHorizontalDrag = { change, amount ->
                                 if (!swapping) {
                                     change.consume()
-                                    val atEnd = (amount < 0 && pageIndex + 1 >= catalogue.size) ||
-                                        (amount > 0 && pageIndex <= 0) || pageIndex < 0
+                                    val towardNext = if (rtl) amount > 0 else amount < 0
+                                    val atEnd = (towardNext && pageIndex + 1 >= catalogue.size) ||
+                                        (!towardNext && pageIndex <= 0) || pageIndex < 0
                                     val step = if (atEnd) amount * 0.35f else amount // resistance at the ends
                                     total += amount
                                     scope.launch { dragX.snapTo(dragX.value + step) }

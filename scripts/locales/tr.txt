@@ -303,3 +303,5 @@ plural:days_opened:one|%d gün açıldı
 plural:days_opened:other|%d gün açıldı
 plural:notif_body:one|1 yeni duvar kâğıdı ayarlanmaya hazır.
 plural:notif_body:other|%d yeni duvar kâğıdı ayarlanmaya hazır.
+collection_empty_hint|Burada henüz bir şey yok. Bir duvar kâğıdı açıp “%1$s” düğmesine dokunun.
+push_default_body|Wallora'da yeni duvar kâğıtları sizi bekliyor.

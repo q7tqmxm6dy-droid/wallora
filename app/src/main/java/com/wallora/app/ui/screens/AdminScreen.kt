@@ -504,7 +504,7 @@ private fun AdminContent(
                     onClick = {
                         pendingDelete = null
                         scope.launch {
-                            val result = viewModel.deleteWallpaper(target.id)
+                            val result = viewModel.deleteWallpaper(target.remoteDocId ?: target.id)
                             notify(if (result.isSuccess) "Deleted" else "Delete failed")
                         }
                     },

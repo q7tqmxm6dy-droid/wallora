@@ -277,7 +277,9 @@ class WallpaperViewModel(application: Application) : AndroidViewModel(applicatio
     /** The user's own light/dark pairs from Pair maker, as wallpapers. They are kept out of the browse lists. */
     val myPairs: StateFlow<List<Wallpaper>> = preferences.myPairs
         .map { list -> list.map { it.toWallpaper() } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        // Eagerly: the detail screen looks pairs up by id without collecting this flow, so after the process is killed and
+        // restored on a "mine_" detail page it must already be filled.
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     suspend fun addMyPair(title: String, light: android.graphics.Bitmap, dark: android.graphics.Bitmap): Boolean = runCatching {
         val id = MyPair.ID_PREFIX + System.currentTimeMillis()
@@ -338,6 +340,9 @@ class WallpaperViewModel(application: Application) : AndroidViewModel(applicatio
             accounts.signOut(activity)
             cloud.forget()
             preferences.clearSyncTimestamp()
+            // The favourites and albums on the phone are that account's copy (it is safe in the cloud). Leaving them made
+            // the next account to sign in merge and upload them as its own.
+            preferences.replaceSynced(emptySet(), emptyMap())
         }
     }
 

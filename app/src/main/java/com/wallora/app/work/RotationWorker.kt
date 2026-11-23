@@ -33,6 +33,10 @@ class RotationWorker(
             ?: return Result.retry()
 
         val target = runCatching { WallpaperTarget.valueOf(targetName) }.getOrDefault(WallpaperTarget.HOME)
+        if (target != WallpaperTarget.LOCK && android.app.WallpaperManager.getInstance(applicationContext).wallpaperInfo != null) {
+            bitmap.recycle()
+            return Result.success()
+        }
         val applied = WallpaperSetter.apply(applicationContext, bitmap, target)
         bitmap.recycle()
 

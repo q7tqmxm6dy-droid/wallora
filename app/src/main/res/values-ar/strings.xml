@@ -371,4 +371,6 @@
     <string name="account_err_network">لا يوجد اتصال. حاول مجددًا عند الاتصال بالإنترنت.</string>
     <string name="account_err_recent">لأسباب أمنية، سجّل الدخول مجددًا ثم احذف حسابك.</string>
     <string name="account_err_other">تعذّر تسجيل الدخول. حاول مرة أخرى.</string>
+    <string name="collection_empty_hint">لا شيء هنا بعد. افتح خلفية واضغط «%1$s».</string>
+    <string name="push_default_body">خلفيات جديدة بانتظارك في Wallora.</string>
 </resources>

@@ -13,10 +13,10 @@ class WalloraMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         val title = message.notification?.title
             ?: message.data["title"]
-            ?: "New wallpapers"
+            ?: getString(com.wallora.app.R.string.notif_title)
         val body = message.notification?.body
             ?: message.data["body"]
-            ?: "Fresh wallpapers are available in Wallora"
+            ?: getString(com.wallora.app.R.string.push_default_body)
         Notifications.show(this, title, body)
     }
 

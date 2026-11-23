@@ -41,7 +41,7 @@ android {
         applicationId = "com.qiblawi.wallora"
         minSdk = 29
         targetSdk = 37
-        versionCode = 11
+        versionCode = 12
         versionName = "1.0"
     }
 
@@ -91,6 +91,11 @@ android {
                     "WALLORA_KEYSTORE_PASSWORD, WALLORA_KEY_ALIAS and WALLORA_KEY_PASSWORD.",
             )
         }
+    }
+    // Keep every language in the base APK. The app has its own language picker (Settings), and with language
+    // splits a Play install only receives the phone's language, so picking another one showed English.
+    bundle {
+        language { enableSplit = false }
     }
     buildFeatures {
         compose = true

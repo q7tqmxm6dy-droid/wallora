@@ -55,7 +55,9 @@ object AppLanguage {
         if (tag.isEmpty()) return base
         val locale = Locale.forLanguageTag(tag)
         Locale.setDefault(locale)
-        val config = Configuration(base.resources.configuration).apply {
+        // Only the locale is overridden. Copying the whole configuration also froze uiMode (light/dark) at the value it had
+        // when the process started, so on Android 10-12 the day/night switch kept seeing the old mode.
+        val config = Configuration().apply {
             setLocales(LocaleList(locale))
             setLayoutDirection(locale)
         }

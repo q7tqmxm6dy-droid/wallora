@@ -68,7 +68,7 @@ class WalloraLiveWallpaper : WallpaperService() {
                 val now = SystemClock.uptimeMillis()
                 val delta = (now - lastFrame).coerceAtMost(120L)
                 lastFrame = now
-                if (mode == "slideshow") {
+                if (mode == "slideshow" && next != null) { // wait while the next picture is still decoding
                     progress += delta.toFloat() / holdMs
                     if (progress >= 1f) {
                         progress = 0f
@@ -142,12 +142,17 @@ class WalloraLiveWallpaper : WallpaperService() {
             if (list.isEmpty()) return
             order = list.shuffled()
             index = 0
-            current?.recycle()
-            next?.recycle()
-            current = decode(order.getOrNull(0)?.resId)
-            next = decode(order.getOrNull(1)?.resId)
+            current?.recycle(); current = null
+            next?.recycle(); next = null
             index = 2
             progress = 0f
+            val first = order.getOrNull(0)?.resId
+            val second = order.getOrNull(1)?.resId
+            scope.launch {
+                val (a, b) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { decode(first) to decode(second) }
+                current?.recycle(); next?.recycle()
+                current = a; next = b
+            }
         }
 
         private fun start() {
@@ -165,13 +170,31 @@ class WalloraLiveWallpaper : WallpaperService() {
             if (order.isEmpty()) return
             current?.recycle()
             current = next
-            next = decode(order[index % order.size].resId)
+            next = null
+            val resId = order[index % order.size].resId
             index += 1
+            // Decoding a 4K picture takes a moment: do it off the drawing thread, then hand it back.
+            scope.launch {
+                val bitmap = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { decode(resId) }
+                if (next == null) next = bitmap else bitmap?.recycle()
+            }
         }
 
+        /** Decodes at the screen's height instead of the picture's full 4K size: a quarter of the memory per slide. */
         private fun decode(resId: Int?): Bitmap? {
             resId ?: return null
-            return runCatching { BitmapFactory.decodeResource(resources, resId) }.getOrNull()
+            return runCatching {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeResource(resources, resId, bounds)
+                val screen = resources.displayMetrics.heightPixels.coerceAtLeast(1)
+                val options = BitmapFactory.Options()
+                if (bounds.outHeight > screen) {
+                    options.inScaled = true
+                    options.inDensity = bounds.outHeight
+                    options.inTargetDensity = screen
+                }
+                BitmapFactory.decodeResource(resources, resId, options)
+            }.getOrNull()
         }
 
         private fun draw(now: Long) {

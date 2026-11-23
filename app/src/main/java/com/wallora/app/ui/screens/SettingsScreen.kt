@@ -66,6 +66,30 @@ fun SettingsScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
+
+    // Android 13+: turning an alert on is pointless while notifications are blocked, so ask for the permission, and
+    // if the user already refused it for good, open the app's notification settings instead.
+    val notificationPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (!granted) {
+            runCatching {
+                context.startActivity(
+                    Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        }
+    }
+    fun ensureNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
     val isPro by viewModel.isPro.collectAsStateWithLifecycle()
     val dailyRotation by viewModel.dailyRotation.collectAsStateWithLifecycle()
     val rotationTarget by viewModel.rotationTarget.collectAsStateWithLifecycle()
@@ -216,6 +240,7 @@ fun SettingsScreen(
                 subtitle = stringResource(R.string.pref_new_alerts_sub),
                 checked = newAlerts,
                 onCheckedChange = { enabled ->
+                    if (enabled) ensureNotificationPermission()
                     viewModel.setNewAlerts(enabled)
                     NewWallpaperScheduler.sync(context, enabled)
                 },
@@ -226,6 +251,7 @@ fun SettingsScreen(
                 subtitle = stringResource(R.string.pref_daily_drop_sub),
                 checked = dailyDropAlerts,
                 onCheckedChange = { enabled ->
+                    if (enabled) ensureNotificationPermission()
                     viewModel.setDailyDropAlerts(enabled)
                     DailyDropScheduler.sync(context, enabled)
                 },

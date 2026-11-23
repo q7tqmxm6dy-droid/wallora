@@ -326,4 +326,6 @@
         <item quantity="many">%d novos papéis de parede estão prontos para definir.</item>
         <item quantity="other">%d novos papéis de parede estão prontos para definir.</item>
     </plurals>
+    <string name="collection_empty_hint">Ainda não há nada aqui. Abra um papel de parede e toque em “%1$s”.</string>
+    <string name="push_default_body">Novos papéis de parede esperam por você no Wallora.</string>
 </resources>

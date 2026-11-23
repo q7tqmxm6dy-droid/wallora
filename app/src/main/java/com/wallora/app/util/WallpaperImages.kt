@@ -37,7 +37,7 @@ object WallpaperImages {
                         if (connection.responseCode != HttpURLConnection.HTTP_OK) {
                             null
                         } else {
-                            connection.inputStream.use { BitmapFactory.decodeStream(it) }
+                            connection.inputStream.use { decodeBytes(it.readBytes()) }
                         }
                     } finally {
                         connection.disconnect()
@@ -45,4 +45,22 @@ object WallpaperImages {
                 }
             }.getOrNull()
         }
+
+    /**
+     * Cloud uploads are whatever the admin picked, possibly a raw camera photo: honour its EXIF rotation and cap the
+     * long side at 4K so a 50-megapixel picture cannot run the app out of memory.
+     */
+    private fun decodeBytes(bytes: ByteArray): Bitmap? = runCatching {
+        val source = android.graphics.ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes))
+        android.graphics.ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+            decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+            val longSide = maxOf(info.size.width, info.size.height)
+            if (longSide > MAX_SIDE) {
+                val scale = MAX_SIDE.toFloat() / longSide
+                decoder.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
+            }
+        }
+    }.getOrElse { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }
+
+    private const val MAX_SIDE = 3840
 }

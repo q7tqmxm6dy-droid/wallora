@@ -21,7 +21,12 @@ internal fun mergeCatalog(remote: List<Wallpaper>, bundled: List<Wallpaper>): Li
     remote.forEach { cloud ->
         val twin = bundledById[cloud.id] ?: bundledByTitle[titleKey(cloud)]
         if (twin != null) replaced += twin.id
-        merged[cloud.id] = if (twin == null) cloud else cloud.copy(
+        // The replacement keeps the bundled id: favourites, albums, history and the day/night switch store ids, and
+        // switching to the cloud's automatic id made a favourited wallpaper vanish the moment its 4K twin was uploaded.
+        val key = twin?.id ?: cloud.id
+        merged[key] = if (twin == null) cloud else cloud.copy(
+            id = twin.id,
+            remoteDocId = cloud.id,
             categoryId = twin.categoryId,
             credit = cloud.credit ?: twin.credit,
             license = cloud.license ?: twin.license,

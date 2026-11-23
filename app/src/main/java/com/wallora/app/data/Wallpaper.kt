@@ -29,6 +29,8 @@ data class Wallpaper(
     val uhd: Boolean = false,
     /** Up to two dominant colour names (see [WallpaperColors]); drives the colour filter. */
     val colors: List<String> = emptyList(),
+    /** The Firestore document id when it differs from [id] (a cloud upload standing in for a bundled twin). */
+    val remoteDocId: String? = null,
 ) {
     val hasDarkVariant: Boolean get() = darkImageUrl != null || darkResId != null
 

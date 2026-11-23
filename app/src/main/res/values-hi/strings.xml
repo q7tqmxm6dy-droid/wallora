@@ -319,4 +319,6 @@
         <item quantity="one">%d नया वॉलपेपर लगाने के लिए तैयार है।</item>
         <item quantity="other">%d नए वॉलपेपर लगाने के लिए तैयार हैं।</item>
     </plurals>
+    <string name="collection_empty_hint">यहाँ अभी कुछ नहीं है। कोई वॉलपेपर खोलें और “%1$s” पर टैप करें।</string>
+    <string name="push_default_body">Wallora में नए वॉलपेपर आपका इंतज़ार कर रहे हैं।</string>
 </resources>
