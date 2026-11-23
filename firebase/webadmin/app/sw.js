@@ -3,11 +3,11 @@
 //  - the catalogue is network-first, so new wallpapers show on the next load; the cache is only its offline fallback
 //  - wallpaper images are cache-first, capped so the cache cannot grow without bound
 // Bump VERSION to force every visitor onto a fresh set of caches.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL = `wallora-shell-${VERSION}`;
 const IMAGES = `wallora-img-${VERSION}`;
 const IMAGE_LIMIT = 400;
-const SHELL_FILES = ['./', 'index.html', 'styles.css', 'core.js', 'generator.js', 'store.js', 'main.js', 'catalog.json', 'manifest.webmanifest',
+const SHELL_FILES = ['./', 'index.html', 'styles.css', 'core.js', 'store.js', 'main.js', 'catalog.json', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {

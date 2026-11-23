@@ -118,7 +118,8 @@ export function mergeCatalog(cloud, bundled) {
   for (const c of cloud) {
     const twin = byId.get(c.id) || byTitle.get(titleKey(c));
     if (twin) replaced.add(twin.id);
-    merged.set(c.id, twin ? { ...c, cat: twin.cat, credit: c.credit ?? twin.credit, license: c.license ?? twin.license,
+    // A cloud twin keeps the bundled id, so favourites and downloads saved under it still find the wallpaper.
+    merged.set(twin ? twin.id : c.id, twin ? { ...c, id: twin.id, remoteDocId: c.id, uhd: c.uhd || twin.uhd, original: twin.original, cat: twin.cat, credit: c.credit ?? twin.credit, license: c.license ?? twin.license,
       colors: c.colors && c.colors.length ? c.colors : twin.colors, thumb: twin.thumb,
       // keep the bundled same-origin copy: it previews fast and can be resized in the browser, unlike the cloud original
       local: twin.local, localLight: twin.localLight, thumbLight: twin.thumbLight ?? c.thumbLight } : c);

@@ -55,7 +55,7 @@ test('a cloud copy replaces its bundled twin and keeps credit, category and thum
   const bundled = [{ id: 'photo_lake', title: 'Lake Louise', cat: 'nature', colors: ['blue'], credit: 'T. Ott', license: 'CC BY 2.0', thumb: 'img/t/photo_lake.webp', full: 'img/f/photo_lake.webp', local: 'img/f/photo_lake.webp', localLight: null }];
   const cloud = [{ id: 'auto123', title: ' lake louise ', cat: 'pinterest', colors: [], remote: true, uhd: true, full: 'https://x/4k.jpg', thumb: 'https://x/4k.jpg' }];
   const m = core.mergeCatalog(cloud, bundled);
-  assert.equal(m.length, 1); assert.equal(m[0].id, 'auto123'); assert.equal(m[0].cat, 'nature'); assert.equal(m[0].credit, 'T. Ott');
+  assert.equal(m.length, 1); assert.equal(m[0].id, 'photo_lake'); assert.equal(m[0].remoteDocId, 'auto123'); assert.equal(m[0].cat, 'nature'); assert.equal(m[0].credit, 'T. Ott');
   assert.equal(m[0].thumb, 'img/t/photo_lake.webp'); assert.equal(m[0].local, 'img/f/photo_lake.webp'); assert.equal(m[0].full, 'https://x/4k.jpg'); assert.deepEqual(m[0].colors, ['blue']); assert.equal(m[0].uhd, true);
 });
 test('different titles stay separate', () => assert.equal(core.mergeCatalog([{ id: 'n', title: 'Sunrise', cat: 'x' }], [{ id: 'b', title: 'Sunset', cat: 'x' }]).length, 2));

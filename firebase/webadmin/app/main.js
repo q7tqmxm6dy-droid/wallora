@@ -1,5 +1,4 @@
 import * as core from './core.js';
-import { STYLES, PALETTES, render as renderGen } from './generator.js';
 import { favourites, viewed, downloads, prefs, cloudCache } from './store.js';
 
 const FIRESTORE = 'https://firestore.googleapis.com/v1/projects/wallora-bc950/databases/(default)/documents/wallpapers?pageSize=300';
@@ -29,7 +28,7 @@ const ICON = {
 const svg = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 
 const state = { catalog: null, bundled: [], all: [], byId: new Map(), cats: [], navCount: 0, viewName: null, viewArg: null,
-  query: '', color: null, styleId: null, only4k: false, tStyle: 0, ctx: [], feedCount: 36, dirty: false, detail: null, gen: { style: 'aura', pal: 0, seed: 1, grain: 0.35 } };
+  query: '', color: null, styleId: null, only4k: false, tStyle: 0, ctx: [], feedCount: 36, dirty: false, detail: null, pm: { light: null, dark: null, auto: true, strength: 0.7 } };
 
 let toastTimer;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
@@ -63,6 +62,7 @@ const VIEWS = {
       <div class="topbar"><div class="grow"><h1 class="brand">Wallora</h1><p class="tag">Trending wallpapers, fresh every day</p></div>
         <a class="icon-btn" href="#/discover" aria-label="Search">${svg('search')}</a></div>
       <div class="hero-wrap"><div class="hero-track">${feat.map(hero).join('')}</div><div class="dots">${feat.map(() => '<i></i>').join('')}</div></div>
+      <a class="pm-card" href="#/pair"><b>Make a light + dark pair</b><span>Turn your own picture into a wallpaper that changes between day and night.</span></a>
       ${section('Trending now', '', '<a class="link" href="#/trending">See all</a>')}<div class="row">${trend.map((w) => poster(w, 138)).join('')}</div>
       ${section('Browse by vibe')}<div class="row">${state.cats.map((c) => `<a class="chip" href="#/c/${c.id}">${c.emoji} ${esc(c.title)}</a>`).join('')}</div>
       ${recent.length ? `${section('Recently viewed')}<div class="row">${recent.map((w) => poster(w, 110)).join('')}</div>` : ''}
@@ -120,20 +120,24 @@ const VIEWS = {
         : empty('Nothing saved yet. Tap Download on any wallpaper and it will appear here.')}`;
   },
 
-  create() {
-    const g = state.gen;
-    return `<h1 class="page-title">Create</h1><p class="sub">Design your own wallpaper in seconds. Made in your browser, free.</p>
-      <div class="stage"><canvas id="gen" aria-label="Wallpaper preview"></canvas></div>
-      ${section('Style').replace('class="section"', 'class="section" style="font-size:16px;margin-top:10px"')}
-      <div class="row">${STYLES.map((s) => `<button class="chip" data-act="gstyle" data-v="${s}" aria-pressed="${g.style === s}">${s[0].toUpperCase() + s.slice(1)}</button>`).join('')}</div>
-      ${section('Colors').replace('class="section"', 'class="section" style="font-size:16px;margin-top:10px"')}
-      <div class="row">${PALETTES.map((p, i) => `<button class="palette" data-act="gpal" data-v="${i}" aria-pressed="${g.pal === i}" aria-label="${p.name}" style="background:conic-gradient(${p.colors.join(',')},${p.colors[0]})"></button>`).join('')}</div>
-      <div class="field"><label for="grain">Grain</label><input id="grain" type="range" min="0" max="100" value="${Math.round(g.grain * 100)}"></div>
-      <div class="actions"><button class="btn" data-act="shuffle">Shuffle</button><button class="btn primary" data-act="gsave">${svg('download')} Download</button></div>
-      <div class="actions"><button class="btn" data-act="gshare">${svg('share')} Share</button></div>`;
+  pair() {
+    const p = state.pm;
+    return `<div class="topbar"><a class="icon-btn" href="#/home" aria-label="Back">${svg('back')}</a><h1 class="page-title" style="margin:0">Pair maker</h1></div>
+      <p class="sub" style="margin-top:6px">Make one wallpaper with a light look and a dark look. Download both, then use the light one by day and the dark one at night.</p>
+      <div class="stage pm-stage"><canvas id="pmc" width="540" height="960" aria-label="Pair preview: light on the left, dark on the right"></canvas>
+        ${p.light ? '' : '<p class="pm-empty">Choose your light picture first.</p>'}</div>
+      <p class="hint" style="text-align:center">Left: light version. Right: dark version.</p>
+      ${section('Light version').replace('class="section"', 'class="section" style="font-size:16px;margin-top:10px"')}
+      <label class="btn block">${p.light ? 'Change picture' : 'Choose a picture'}<input id="pmLight" type="file" accept="image/*" hidden></label>
+      ${section('Dark version').replace('class="section"', 'class="section" style="font-size:16px;margin-top:10px"')}
+      <div class="seg" role="group" aria-label="Dark version"><button data-act="pmauto" aria-pressed="${p.auto}">Auto night version</button>
+        <label class="seg-label" aria-pressed="${!p.auto}">Choose another picture<input id="pmDark" type="file" accept="image/*" hidden></label></div>
+      ${p.auto ? `<div class="field"><label for="pmStrength">Night strength</label><input id="pmStrength" type="range" min="20" max="100" value="${Math.round(p.strength * 100)}"></div>` : ''}
+      <div class="actions"><button class="btn primary" data-act="pmsave" ${p.light ? '' : 'disabled'}>${svg('download')} Download pair</button></div>
+      <p class="hint">On Android, the Wallora app switches between the two by itself when your phone goes from day to night.</p>`;
   },
 };
-const AFTER = { home: startHero, create: drawCreate };
+const AFTER = { home: startHero, pair: drawPair };
 
 function filtered() {
   const q = state.query.trim().toLowerCase(), style = core.viralStyles.find((s) => s.id === state.styleId);
@@ -167,16 +171,51 @@ function startHero() {
     const next = (Math.round(track.scrollLeft / step()) + 1) % track.children.length; track.scrollTo({ left: next * step(), behavior: 'smooth' }); }, 4500);
 }
 
-// ---------------------------------------------------------------- create
-let drawQueued = false;
-function drawCreate() {
-  const c = $('#gen'); if (!c || drawQueued) return; drawQueued = true;
-  requestAnimationFrame(() => { drawQueued = false; const g = state.gen; if ($('#gen')) renderGen($('#gen'), g.style, PALETTES[g.pal], g.seed, g.grain, 540, 960); });
+// ---------------------------------------------------------------- pair maker (same as the app's: your photo + a night version)
+/** Centre-crops a picture to the phone shape (9:16) at 1080 x 1920, like the app's PairStore.cover. */
+function coverCanvas(src, w = 1080, h = 1920) {
+  const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), sw = src.width, sh = src.height;
+  const target = w / h, have = sw / sh, cw = have > target ? sh * target : sw, ch = have > target ? sh : sw / target;
+  c.getContext('2d').drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, w, h); return c;
 }
-async function saveCreation(width, height) {
-  const g = state.gen, c = document.createElement('canvas'); renderGen(c, g.style, PALETTES[g.pal], g.seed, g.grain, width, height);
-  const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
-  return deliver(blob, `wallora_create_${g.seed}_${width}.jpg`, 'My Wallora wallpaper');
+/** The app's NightGrade: darker, cooler, a little less colourful, with darker corners. 0 = unchanged, 1 = darkest. */
+function nightGrade(src, strength) {
+  const s = Math.min(1, Math.max(0, strength)), w = src.width, h = src.height;
+  const out = Object.assign(document.createElement('canvas'), { width: w, height: h }), ctx = out.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(src, 0, 0); const data = ctx.getImageData(0, 0, w, h), px = data.data;
+  const dim = 1 - 0.62 * s, kr = dim * (1 - 0.24 * s), kg = dim * (1 - 0.10 * s), kb = dim * (1 + 0.08 * s), add = 7 * s, sat = 1 - 0.25 * s;
+  for (let i = 0; i < px.length; i += 4) {
+    const r = px[i], g = px[i + 1], b = px[i + 2], l = 0.213 * r + 0.715 * g + 0.072 * b;
+    px[i] = (l + (r - l) * sat) * kr; px[i + 1] = (l + (g - l) * sat) * kg; px[i + 2] = (l + (b - l) * sat) * kb + add;
+  }
+  ctx.putImageData(data, 0, 0);
+  const v = ctx.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, Math.max(w, h) * 0.75);
+  v.addColorStop(0, 'rgba(0,0,12,0)'); v.addColorStop(1, `rgba(0,0,12,${(150 * s / 255).toFixed(3)})`);
+  ctx.fillStyle = v; ctx.fillRect(0, 0, w, h); return out;
+}
+const pmDark = () => (state.pm.auto || !state.pm.dark ? nightGrade(state.pm.light, state.pm.strength) : state.pm.dark);
+let pmQueued = false;
+function drawPair() {
+  const c = $('#pmc'); if (!c || pmQueued) return; pmQueued = true;
+  requestAnimationFrame(() => { pmQueued = false; const cv = $('#pmc'), p = state.pm; if (!cv) return;
+    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height; ctx.fillStyle = '#1c1b26'; ctx.fillRect(0, 0, W, H);
+    if (!p.light) return;
+    const small = coverCanvas(p.light, W, H), dark = p.auto || !p.dark ? nightGrade(small, p.strength) : coverCanvas(p.dark, W, H);
+    ctx.drawImage(small, 0, 0, W / 2, H, 0, 0, W / 2, H); ctx.drawImage(dark, W / 2, 0, W / 2, H, W / 2, 0, W / 2, H);
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(W / 2 - 1, 0, 2, H); });
+}
+async function pickPicture(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); const c = coverCanvas(bmp); bmp.close(); return c;
+}
+async function savePair() {
+  const p = state.pm; if (!p.light) return;
+  const light = await new Promise((r) => p.light.toBlob(r, 'image/jpeg', 0.92)), dark = await new Promise((r) => pmDark().toBlob(r, 'image/jpeg', 0.92));
+  const stamp = Date.now().toString(36), files = [new File([light], `wallora_pair_${stamp}_light.jpg`, { type: 'image/jpeg' }), new File([dark], `wallora_pair_${stamp}_dark.jpg`, { type: 'image/jpeg' })];
+  if (navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ files, title: 'My Wallora pair' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  for (const f of files) { const r = await deliver(f, f.name, 'My Wallora pair'); if (r === 'sheet') return; }   // iPhone: one at a time from the save sheet
+  toast('Saved both pictures to your downloads');
 }
 
 // ---------------------------------------------------------------- download / share
@@ -209,6 +248,7 @@ function openSaveSheet(url) {
 function openDownloadSheet(w) {
   const local = localUrl(w), remote = remoteUrl(w), opts = [];
   if (remote) opts.push(['remote', null, 'Highest quality', 'Highest']);
+  else if (w.original) opts.push(['orig', null, '4K Ultra HD · 2160 × 3840', '4K']);   // the same 4K file the app ships
   if (local) opts.push(['local', null, 'Original · 1080 × 1920', 'Original'], ['local', 720, 'Medium · 720p (smaller file)', '720p'], ['local', 480, 'Small · 480p (smallest file)', '480p']);
   const pair = w.both ? `<div class="seg" role="group" aria-label="Version"><button data-act="dpick" data-v="day" aria-pressed="${lightNow(w)}">Light (day)</button><button data-act="dpick" data-v="night" aria-pressed="${!lightNow(w)}">Dark (night)</button></div>` : '';
   openSheet(`<h3>Download quality</h3>${pair}${opts.map(([src, wd, label, tag]) => `<button class="opt" data-act="dl" data-src="${src}" data-w="${wd ?? ''}" data-tag="${tag}">${svg('download')}<span>${label}</span></button>`).join('')}
@@ -226,7 +266,7 @@ async function runDownload(w, src, width, tag) {
       const bmp = await createImageBitmap(raw); sw = bmp.width; sh = bmp.height; bmp.close();
       blob = raw.type === 'image/jpeg' ? raw : await toJpeg(await createImageBitmap(raw), sw, sh);
     } else {
-      const im = await loadImage(localUrl(w));
+      const im = await loadImage(src === 'orig' ? w.original : localUrl(w));
       sw = width && im.naturalWidth > width ? width : im.naturalWidth; sh = Math.round(im.naturalHeight * sw / im.naturalWidth);
       blob = await toJpeg(im, sw, sh);
     }
@@ -287,10 +327,10 @@ function stepDetail(dir) {
 }
 
 // ---------------------------------------------------------------- routing & actions
-const TAB_OF = { c: 'discover', downloads: 'favorites' };
-const TITLES = { home: 'Wallora — trending wallpapers, fresh every day', discover: 'Discover — Wallora', create: 'Create — Wallora', trending: 'Trending — Wallora', favorites: 'Favorites — Wallora', downloads: 'Downloads — Wallora' };
+const TAB_OF = { c: 'discover', downloads: 'favorites', pair: 'home' };
+const TITLES = { home: 'Wallora — trending wallpapers, fresh every day', discover: 'Discover — Wallora', pair: 'Pair maker — Wallora', trending: 'Trending — Wallora', favorites: 'Favorites — Wallora', downloads: 'Downloads — Wallora' };
 function renderTabs(active) {
-  $('#tabs').innerHTML = [['home', 'Home', 'home'], ['discover', 'Discover', 'search'], ['create', 'Create', 'sparkle'], ['trending', 'Trending', 'trend'], ['favorites', 'Favorites', 'heart']]
+  $('#tabs').innerHTML = [['home', 'Home', 'home'], ['discover', 'Discover', 'search'], ['trending', 'Trending', 'trend'], ['favorites', 'Favorites', 'heart']]
     .map(([r, l, i]) => `<a href="#/${r}" ${r === active ? 'aria-current="page"' : ''}>${svg(i)}<span>${l}</span></a>`).join('');
 }
 function show(name, arg, keepScroll = false) {
@@ -307,7 +347,7 @@ function route() {
   closeSheet(); closeDetail(); show(name || 'home', a);
 }
 function setAll(list) { state.all = list; state.byId = new Map(list.map((w) => [w.id, w])); }
-function refreshView() { if (state.detail) state.dirty = true; else if (state.viewName && state.viewName !== 'create') show(state.viewName, state.viewArg, true); }
+function refreshView() { if (state.detail) state.dirty = true; else if (state.viewName && state.viewName !== 'pair') show(state.viewName, state.viewArg, true); }
 
 const ACTIONS = {
   fav(t) {
@@ -324,14 +364,8 @@ const ACTIONS = {
   only4k(t) { state.only4k = !state.only4k; t.setAttribute('aria-pressed', state.only4k); syncSearch(); },
   tstyle(t) { state.tStyle = Number(t.dataset.v); $$('[data-act="tstyle"]').forEach((s) => s.setAttribute('aria-pressed', Number(s.dataset.v) === state.tStyle)); $('#styleGrid').innerHTML = styleGrid(); },
   dlclear() { downloads.clear(); show('downloads', null, true); },
-  gstyle(t) { state.gen.style = t.dataset.v; $$('[data-act="gstyle"]').forEach((s) => s.setAttribute('aria-pressed', s.dataset.v === state.gen.style)); drawCreate(); },
-  gpal(t) { state.gen.pal = Number(t.dataset.v); $$('[data-act="gpal"]').forEach((s) => s.setAttribute('aria-pressed', Number(s.dataset.v) === state.gen.pal)); drawCreate(); },
-  shuffle() { state.gen.seed += 1; drawCreate(); },
-  gsave() { openSheet(`<h3>Download quality</h3><button class="opt" data-act="gdl" data-w="1080">${svg('download')}<span>Full HD · 1080 × 1920</span></button>
-    <button class="opt" data-act="gdl" data-w="2160">${svg('download')}<span>4K Ultra HD · 2160 × 3840</span></button>
-    ${IOS ? '<p class="hint">On iPhone: after saving, open Photos, tap the picture, then Share → <b>Use as Wallpaper</b>.</p>' : ''}`); },
-  async gdl(t) { closeSheet(); const wd = Number(t.dataset.w); try { const r = await saveCreation(wd, wd * 16 / 9); if (r === 'saved') toast('Saved to your downloads'); } catch (_) { toast("Couldn't create that picture. Try again."); } },
-  async gshare() { try { await saveCreation(1080, 1920); } catch (_) { toast("Couldn't share that picture."); } },
+  pmauto() { state.pm.auto = true; show('pair', null, true); },
+  async pmsave() { try { await savePair(); } catch (_) { toast("Couldn't save the pair. Try again."); } },
   closesheet: closeSheet,
   dback() { if (state.navCount > 1) history.back(); else location.hash = '#/home'; },
   dlock() { state.detail.lock = !state.detail.lock; if (state.detail.lock) state.detail.home = false; drawDetail(); },
@@ -349,7 +383,14 @@ function syncSearch() { $('#results').innerHTML = discoverResults(); $('.clear')
 document.addEventListener('click', (e) => { if (e.target.id === 'sheet') return closeSheet(); const t = e.target.closest('[data-act]'); if (t) { e.preventDefault(); ACTIONS[t.dataset.act]?.(t); } });
 document.addEventListener('input', (e) => {
   if (e.target.id === 'q') { state.query = e.target.value; syncSearch(); }
-  if (e.target.id === 'grain') { state.gen.grain = Number(e.target.value) / 100; drawCreate(); }
+  if (e.target.id === 'pmStrength') { state.pm.strength = Number(e.target.value) / 100; drawPair(); }
+});
+document.addEventListener('change', async (e) => {
+  const id = e.target.id; if ((id !== 'pmLight' && id !== 'pmDark') || !e.target.files[0]) return;
+  try { const c = await pickPicture(e.target.files[0]);
+    if (id === 'pmLight') state.pm.light = c; else { state.pm.dark = c; state.pm.auto = false; }
+    show('pair', null, true);
+  } catch (_) { toast("That picture couldn't be opened. Try another one."); }
 });
 document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') e.target.classList.add('in'); }, true);
 document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.classList.add('in'); }, true);
@@ -396,7 +437,8 @@ async function loadCloud() {
   } catch (_) { $('#view').innerHTML = empty("Couldn't load Wallora. Check your connection and reload."); return; }
   state.cats = state.catalog.categories;
   state.bundled = state.catalog.wallpapers.map((w) => { const full = `img/f/${w.id}.webp`, light = w.both ? `img/f/${w.id}~l.webp` : null;
-    return { ...w, thumb: `img/t/${w.id}.webp`, thumbLight: w.both ? `img/t/${w.id}~l.webp` : null, full, fullLight: light, local: full, localLight: light }; });
+    return { ...w, thumb: `img/t/${w.id}.webp`, thumbLight: w.both ? `img/t/${w.id}~l.webp` : null, full, fullLight: light, local: full, localLight: light,
+      original: w.uhd ? `img/o/${w.id}.webp` : null }; });
   setAll(state.bundled); route();
   loadCloud().then((cloud) => { if (cloud.length) { setAll(core.mergeCatalog(cloud, state.bundled)); refreshView(); } });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -16,7 +16,7 @@ stale; images are cached for a week). To force every visitor onto fresh caches, 
 ## One-time step: let the web app resize and share your 4K originals
 Cloud wallpapers live in Firebase Storage, which sends no CORS header by default. Without one, the browser cannot read
 those files, so the web app's **Highest quality** download falls back to "press and hold the picture to save it".
-Everything else (preview, 1080/720/480 downloads, Create) already works because it uses the bundled copies.
+Everything else (preview, 4K/1080/720/480 downloads, the pair maker) already works because it uses the bundled copies.
 
 To switch on the full flow (save/share sheet with the original JPEG), allow cross-origin reads on the bucket. The images
 are public wallpapers, so reading them from any origin is fine. As the project owner, with the Google Cloud SDK signed in:

@@ -49,6 +49,8 @@ by_title = block("val byTitle")
 retired = re.search(r"val retiredIds[^=]*=\s*setOf\((.*?)\)", taxonomy_src, re.S).group(1)
 retired = re.findall(r'"([^"]+)"', retired)
 ids = re.findall(r'Category\("([a-z0-9]+)", "([^"]+)", "([^"]*)"\)', taxonomy_src)
+# The bundled wallpapers that are genuine 2160x3840 files (WallpaperCatalog.uhdIds): the web offers them as 4K downloads.
+uhd_ids = set(re.findall(r'"([^"]+)"', re.search(r"val uhdIds[^=]*=\s*setOf\((.*?)\)", catalog_src, re.S).group(1)))
 colors = {k: re.findall(r'"([a-z]+)"', v) for k, v in re.findall(r'"([^"]+)"\s+to\s+listOf\(([^)]*)\)', color_src)}
 
 def category_for(old, title):
@@ -73,7 +75,8 @@ for m in re.finditer(r'Wallpaper\("([^"]+)", "([^"]+)", "([^"]+)", R\.drawable\.
                      credit=credit.group(1) if credit else None, license=lic.group(1) if lic else None,
                      colors=colors.get(wid, [])))
 
-(OUT / "img/t").mkdir(parents=True, exist_ok=True); (OUT / "img/f").mkdir(parents=True, exist_ok=True)
+(OUT / "img/t").mkdir(parents=True, exist_ok=True); (OUT / "img/f").mkdir(parents=True, exist_ok=True); (OUT / "img/o").mkdir(parents=True, exist_ok=True)
+UHD_W = 2160
 def save(src, dst, width, q):
     im = Image.open(RES / f"{src}.webp").convert("RGB")
     if im.width > width: im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
@@ -84,10 +87,12 @@ for r in rows:
     main = r["dark"] or r["light"]                      # the web app is dark, so a wallpaper's dark variant is its default
     save(main, OUT / f"img/t/{r['id']}.webp", THUMB_W, 70); save(main, OUT / f"img/f/{r['id']}.webp", FULL_W, 80)
     both = bool(r["dark"])
+    uhd = r["id"] in uhd_ids
+    if uhd: save(main, OUT / f"img/o/{r['id']}.webp", UHD_W, 85)          # the 4K original, for the "4K" download
     if both:
         save(r["light"], OUT / f"img/f/{r['id']}~l.webp", FULL_W, 80)
         save(r["light"], OUT / f"img/t/{r['id']}~l.webp", THUMB_W, 70)    # the admin dashboard draws pairs split, light | dark
-    out.append(dict(id=r["id"], title=r["title"], cat=r["cat"], colors=r["colors"], both=both,
+    out.append(dict(id=r["id"], title=r["title"], cat=r["cat"], colors=r["colors"], both=both, **({"uhd": True} if uhd else {}),
                     **({"credit": r["credit"]} if r["credit"] else {}), **({"license": r["license"]} if r["license"] else {})))
 
 catalog = dict(
