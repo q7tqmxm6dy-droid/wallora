@@ -49,3 +49,34 @@ and are noticeably soft. Replace them with higher resolution originals when avai
 
 All twelve panels were used. `scenic_11` shows Tokyo Tower, a public landmark, with a car seen from behind. `nightcar_19` is a sports
 car render with no readable badge; like `nightcar_18` it stays Android only and off the website.
+
+## Third collage (23 November 2026)
+
+Added from a 5 x 4 collage the owner shared in the chat (1024 x 1536 px, same AI-art style as the collages above). Each panel is
+only about 205 x 383 px, so instead of a plain enlargement every panel was upscaled 4x with **Real-ESRGAN x4plus** (run locally
+on the CPU through ONNX Runtime, model from Qualcomm AI Hub), then cropped to 1080 x 1920 with a light sharpen. That gives real
+edges and texture instead of blur, but it is still a reconstruction: a high-resolution original from the generator would be sharper.
+
+| id | title | category | panel (row, column) |
+|---|---|---|---|
+| `scenic_19` | Crimson Watcher | dark | 1, 1 |
+| `scenic_20` | Storm Armor | dark | 1, 2 |
+| `scenic_21` | Red Cloak | dark | 1, 3 |
+| `nightcar_20` | Crimson Avenue | cars | 2, 1 |
+| `nightcar_21` | White Ghost | cars | 2, 2 |
+| `nightcar_22` | Red Storm | cars | 2, 3 (the car's grille badge was painted out) |
+| `nightcar_23` | Violet Rush | cars | 2, 4 |
+| `nightcar_24` | Mountain Pass | cars | 2, 5 |
+| `scenic_22` | Death King | dark | 3, 1 |
+| `scenic_23` | Golden Crown | luxury | 3, 2 |
+| `scenic_24` | Red Eclipse | dark | 3, 3 |
+| `scenic_25` | Smoke Butterfly | dark | 3, 4 |
+| `scenic_26` | Crimson Rose | dark | 3, 5 |
+| `scenic_27` | Iron Will | dark | 4, 1 |
+| `scenic_28` | Heavy Iron | dark | 4, 2 |
+| `scenic_29` | Earth Watch | space | 4, 3 |
+| `scenic_30` | Alpine Glow | nature | 4, 4 |
+| `scenic_31` | Spiral Galaxy | space | 4, 5 |
+
+Left out: panels 1, 4 (Iron Man) and 1, 5 (Spider-Man). They are Marvel characters, and published characters are not added
+to the Play release. The new `nightcar_*` pictures stay Android-only like the other cars.

@@ -106,6 +106,11 @@ object WallpaperCatalog {
         Wallpaper("nightcar_17", "Red Line", "cars", R.drawable.nightcar_17),
         Wallpaper("nightcar_18", "Skyline Run", "cars", R.drawable.nightcar_18),
         Wallpaper("nightcar_19", "Lodge Roadster", "cars", R.drawable.nightcar_19),
+        Wallpaper("nightcar_20", "Crimson Avenue", "cars", R.drawable.nightcar_20),
+        Wallpaper("nightcar_21", "White Ghost", "cars", R.drawable.nightcar_21),
+        Wallpaper("nightcar_22", "Red Storm", "cars", R.drawable.nightcar_22),
+        Wallpaper("nightcar_23", "Violet Rush", "cars", R.drawable.nightcar_23),
+        Wallpaper("nightcar_24", "Mountain Pass", "cars", R.drawable.nightcar_24),
 
         // Mood images — supplied by the app owner from the 'Wallpaper App Prompt_files' folder; see MOOD_IMAGES_SOURCE.md
         Wallpaper("mood_01", "Blue Pedestal", "dark", R.drawable.mood_01),
@@ -178,6 +183,20 @@ object WallpaperCatalog {
         Wallpaper("scenic_16", "Shoreline Fire", "nature", R.drawable.scenic_16),
         Wallpaper("scenic_17", "Black Eclipse", "dark", R.drawable.scenic_17),
         Wallpaper("scenic_18", "Astronaut Horizon", "space", R.drawable.scenic_18),
+        // Third collage (23 November 2026), panels AI-upscaled 4x: see SCENIC_IMAGES_SOURCE.md
+        Wallpaper("scenic_19", "Crimson Watcher", "dark", R.drawable.scenic_19),
+        Wallpaper("scenic_20", "Storm Armor", "dark", R.drawable.scenic_20),
+        Wallpaper("scenic_21", "Red Cloak", "dark", R.drawable.scenic_21),
+        Wallpaper("scenic_22", "Death King", "dark", R.drawable.scenic_22),
+        Wallpaper("scenic_23", "Golden Crown", "luxury", R.drawable.scenic_23),
+        Wallpaper("scenic_24", "Red Eclipse", "dark", R.drawable.scenic_24),
+        Wallpaper("scenic_25", "Smoke Butterfly", "dark", R.drawable.scenic_25),
+        Wallpaper("scenic_26", "Crimson Rose", "dark", R.drawable.scenic_26),
+        Wallpaper("scenic_27", "Iron Will", "dark", R.drawable.scenic_27),
+        Wallpaper("scenic_28", "Heavy Iron", "dark", R.drawable.scenic_28),
+        Wallpaper("scenic_29", "Earth Watch", "space", R.drawable.scenic_29),
+        Wallpaper("scenic_30", "Alpine Glow", "nature", R.drawable.scenic_30),
+        Wallpaper("scenic_31", "Spiral Galaxy", "space", R.drawable.scenic_31),
     )
 
     /** Bundled wallpapers whose image is a genuine 2160x3840 file (no upscaling). */
