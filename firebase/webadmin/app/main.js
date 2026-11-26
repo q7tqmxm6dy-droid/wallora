@@ -108,7 +108,16 @@ const VIEWS = {
     state.ctx = list;
     return `<div class="topbar"><h1 class="page-title grow" style="margin-bottom:0">Favorites</h1><a class="btn" href="#/downloads" style="min-height:42px">Downloads</a></div>
       <p class="sub" style="margin-top:6px">Saved in this browser only.</p>
-      ${list.length ? masonry(list) : empty('No favorites yet. Tap the heart on any wallpaper and it will appear here.')}`;
+      ${list.length ? masonry(list) : empty('No favorites yet. Tap the heart on any wallpaper and it will appear here.')}
+      <p class="sub" style="margin:28px 0 8px;text-align:center"><a class="link" href="#/credits">Photo credits</a></p>`;
+  },
+
+  // CC BY photos need a credit: listed once here instead of on every wallpaper (CC0 and public-domain photos need none).
+  credits() {
+    const list = state.bundled.filter((w) => w.credit).sort((a, b) => a.title.localeCompare(b.title));
+    return `<div class="topbar"><a class="icon-btn" href="#/favorites" aria-label="Back">${svg('back')}</a><h1 class="page-title grow" style="margin:0">Photo credits</h1></div>
+      <p class="sub" style="margin-top:6px">Some photos are used under Creative Commons licences and were cropped to fit a phone screen. Thank you to their photographers:</p>
+      <div class="list" style="margin-top:14px">${list.map((w) => `<a class="li" href="#/w/${enc(w.id)}">${img(w, w.thumb)}<div><b>${esc(w.title)}</b><span>${esc(w.credit)}${w.license ? ` · ${esc(w.license)}` : ''}</span></div></a>`).join('')}</div>`;
   },
 
   downloads() {
@@ -301,7 +310,7 @@ function closeDetail() { if (!state.detail) return; state.detail = null; const d
   if (state.dirty) { state.dirty = false; show(state.viewName, state.viewArg, true); } }
 function drawDetail() {
   const d = state.detail, w = d && state.byId.get(d.id); if (!w) return;
-  const fav = favourites.has(w.id), now = new Date(), credit = w.credit ? `Photo: ${w.credit}${w.license ? ` · ${w.license}` : ''}` : '';
+  const fav = favourites.has(w.id), now = new Date();
   $('#detail').innerHTML = `
     ${w.both && d.mode === 'split'
       ? `<img class="bg l ${d.zoom ? 'zoom' : ''}" src="${esc(viewUrl(w, true))}" alt="${esc(w.title)}" decoding="async"><img class="bg d ${d.zoom ? 'zoom' : ''}" src="${esc(viewUrl(w, false))}" alt="" decoding="async"><span class="seam" aria-hidden="true"></span>`
@@ -316,7 +325,7 @@ function drawDetail() {
       ${w.both ? `<button class="icon-btn" data-act="dtheme" aria-pressed="${d.mode !== 'split'}" aria-label="Switch view: split, light or dark">${svg('contrast')}</button>` : ''}
       <span style="flex:1"></span>
       <button class="icon-btn ${fav ? 'heart-on' : ''}" data-act="fav" data-id="${esc(w.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Remove from favorites' : 'Add to favorites'}">${svg('heart')}</button></div>
-    <div class="bottom"><h1>${esc(w.title)}</h1>${credit ? `<p class="credit">${esc(credit)}</p>` : ''}<a class="cat" href="#/c/${esc(w.cat)}">${esc(catTitle(w.cat))}</a>
+    <div class="bottom"><h1>${esc(w.title)}</h1><a class="cat" href="#/c/${esc(w.cat)}">${esc(catTitle(w.cat))}</a>
       <div class="buttons"><button class="btn primary" data-act="dlsheet">${svg('download')} Download</button><button class="btn" data-act="dshare">${svg('share')} Share</button></div>
       <a class="report" href="mailto:${SUPPORT_EMAIL}?subject=${enc('Report: ' + w.title)}&body=${enc(`I'd like to report this wallpaper.\n\nTitle: ${w.title}\nId: ${w.id}\nReason: `)}">Report this wallpaper</a></div>`;
   $('#detail').hidden = false;
@@ -327,8 +336,8 @@ function stepDetail(dir) {
 }
 
 // ---------------------------------------------------------------- routing & actions
-const TAB_OF = { c: 'discover', downloads: 'favorites', pair: 'home' };
-const TITLES = { home: 'Wallora — trending wallpapers, fresh every day', discover: 'Discover — Wallora', pair: 'Pair maker — Wallora', trending: 'Trending — Wallora', favorites: 'Favorites — Wallora', downloads: 'Downloads — Wallora' };
+const TAB_OF = { c: 'discover', downloads: 'favorites', pair: 'home', credits: 'favorites' };
+const TITLES = { home: 'Wallora — trending wallpapers, fresh every day', discover: 'Discover — Wallora', pair: 'Pair maker — Wallora', credits: 'Photo credits — Wallora', trending: 'Trending — Wallora', favorites: 'Favorites — Wallora', downloads: 'Downloads — Wallora' };
 function renderTabs(active) {
   $('#tabs').innerHTML = [['home', 'Home', 'home'], ['discover', 'Discover', 'search'], ['trending', 'Trending', 'trend'], ['favorites', 'Favorites', 'heart']]
     .map(([r, l, i]) => `<a href="#/${r}" ${r === active ? 'aria-current="page"' : ''}>${svg(i)}<span>${l}</span></a>`).join('');

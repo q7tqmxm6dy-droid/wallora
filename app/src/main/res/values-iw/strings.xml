@@ -352,4 +352,6 @@
     <string name="account_err_other">ההתחברות נכשלה. נסו שוב.</string>
     <string name="collection_empty_hint">אין כאן עדיין כלום. פתחו טפט והקישו על „%1$s”.</string>
     <string name="push_default_body">טפטים חדשים מחכים לכם ב-Wallora.</string>
+    <string name="about_photo_credits">קרדיט לתמונות</string>
+    <string name="photo_credits_intro">חלק מהתמונות משמשות ברישיונות Creative Commons ונחתכו כדי להתאים למסך הטלפון. תודה לצלמים:</string>
 </resources>

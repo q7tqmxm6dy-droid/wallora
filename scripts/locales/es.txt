@@ -312,3 +312,5 @@ plural:notif_body:many|Hay %d fondos nuevos listos para poner.
 plural:notif_body:other|Hay %d fondos nuevos listos para poner.
 collection_empty_hint|Aún no hay nada aquí. Abre un fondo y toca «%1$s».
 push_default_body|Hay fondos nuevos esperándote en Wallora.
+about_photo_credits|Créditos de fotos
+photo_credits_intro|Algunas fotos se usan con licencias Creative Commons y se recortaron para la pantalla del teléfono. Gracias a sus fotógrafos:

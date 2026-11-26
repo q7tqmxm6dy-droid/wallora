@@ -385,6 +385,7 @@ fun SettingsScreen(
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
             Text(stringResource(R.string.about_title), style = MaterialTheme.typography.titleSmall)
+            var showCredits by remember { androidx.compose.runtime.mutableStateOf(false) }
             val appName = stringResource(R.string.app_name)
             val versionName = remember {
                 runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
@@ -402,9 +403,15 @@ fun SettingsScreen(
                     Text(stringResource(R.string.about_contact))
                 }
             }
-            TextButton(onClick = { AppLinks.rateApp(context) }) {
-                Text(stringResource(R.string.about_rate))
+            Row {
+                TextButton(onClick = { AppLinks.rateApp(context) }) {
+                    Text(stringResource(R.string.about_rate))
+                }
+                TextButton(onClick = { showCredits = true }) {
+                    Text(stringResource(R.string.about_photo_credits))
+                }
             }
+            if (showCredits) PhotoCreditsDialog(onDismiss = { showCredits = false })
 
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
@@ -481,4 +488,37 @@ private tailrec fun android.content.Context.findActivity(): Activity? = when (th
     is Activity -> this
     is android.content.ContextWrapper -> baseContext.findActivity()
     else -> null
+}
+
+/**
+ * The photographers whose Creative Commons (CC BY) pictures ship in the app. Their licences require a credit, so it is kept
+ * here, in one place, instead of on every wallpaper. Public-domain and CC0 photos need none and are not listed.
+ */
+@Composable
+private fun PhotoCreditsDialog(onDismiss: () -> Unit) {
+    val credited = remember {
+        com.wallora.app.data.WallpaperCatalog.wallpapers.filter { !it.credit.isNullOrBlank() }.sortedBy { it.title }
+    }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.about_photo_credits)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    stringResource(R.string.photo_credits_intro),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                credited.forEach { w ->
+                    Text(w.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+                    Text(
+                        listOfNotNull(w.credit, w.license).joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done)) } },
+    )
 }

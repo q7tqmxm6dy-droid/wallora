@@ -328,4 +328,6 @@
     </plurals>
     <string name="collection_empty_hint">Aún no hay nada aquí. Abre un fondo y toca «%1$s».</string>
     <string name="push_default_body">Hay fondos nuevos esperándote en Wallora.</string>
+    <string name="about_photo_credits">Créditos de fotos</string>
+    <string name="photo_credits_intro">Algunas fotos se usan con licencias Creative Commons y se recortaron para la pantalla del teléfono. Gracias a sus fotógrafos:</string>
 </resources>

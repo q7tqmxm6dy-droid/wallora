@@ -328,4 +328,6 @@
     </plurals>
     <string name="collection_empty_hint">Ainda não há nada aqui. Abra um papel de parede e toque em “%1$s”.</string>
     <string name="push_default_body">Novos papéis de parede esperam por você no Wallora.</string>
+    <string name="about_photo_credits">Créditos das fotos</string>
+    <string name="photo_credits_intro">Algumas fotos são usadas sob licenças Creative Commons e foram recortadas para a tela do celular. Obrigado aos fotógrafos:</string>
 </resources>

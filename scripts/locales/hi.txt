@@ -305,3 +305,5 @@ plural:notif_body:one|%d नया वॉलपेपर लगाने के 
 plural:notif_body:other|%d नए वॉलपेपर लगाने के लिए तैयार हैं।
 collection_empty_hint|यहाँ अभी कुछ नहीं है। कोई वॉलपेपर खोलें और “%1$s” पर टैप करें।
 push_default_body|Wallora में नए वॉलपेपर आपका इंतज़ार कर रहे हैं।
+about_photo_credits|फ़ोटो श्रेय
+photo_credits_intro|कुछ फ़ोटो Creative Commons लाइसेंस के तहत इस्तेमाल की गई हैं और फ़ोन स्क्रीन के लिए क्रॉप की गई हैं। इनके फ़ोटोग्राफ़रों का धन्यवाद:

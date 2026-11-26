@@ -366,4 +366,6 @@
     <string name="account_err_other">Couldn\'t sign in. Please try again.</string>
     <string name="collection_empty_hint">Nothing here yet. Open a wallpaper and tap “%1$s”.</string>
     <string name="push_default_body">Fresh wallpapers are waiting for you in Wallora.</string>
+    <string name="about_photo_credits">Photo credits</string>
+    <string name="photo_credits_intro">Some photos are used under Creative Commons licences and were cropped to fit a phone screen. Thank you to their photographers:</string>
 </resources>

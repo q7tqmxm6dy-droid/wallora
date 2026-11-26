@@ -516,17 +516,7 @@ fun DetailScreen(
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
             )
-            if (!wallpaper.credit.isNullOrBlank()) {
-                Text(
-                    text = buildString {
-                        append(stringResource(R.string.photo_credit, wallpaper.credit))
-                        wallpaper.license?.takeIf { it.isNotBlank() }?.let { append(" · $it") }
-                    },
-                    color = Color.White.copy(alpha = 0.72f),
-                    style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
+            // Photo credits are listed once in Settings → Photo credits, not on each wallpaper.
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                 TextButton(onClick = { showCollections = true }) {
                     Text(stringResource(R.string.add_to_collection), color = Color.White)

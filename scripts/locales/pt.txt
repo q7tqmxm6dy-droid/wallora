@@ -312,3 +312,5 @@ plural:notif_body:many|%d novos papéis de parede estão prontos para definir.
 plural:notif_body:other|%d novos papéis de parede estão prontos para definir.
 collection_empty_hint|Ainda não há nada aqui. Abra um papel de parede e toque em “%1$s”.
 push_default_body|Novos papéis de parede esperam por você no Wallora.
+about_photo_credits|Créditos das fotos
+photo_credits_intro|Algumas fotos são usadas sob licenças Creative Commons e foram recortadas para a tela do celular. Obrigado aos fotógrafos:

@@ -321,4 +321,6 @@
     </plurals>
     <string name="collection_empty_hint">यहाँ अभी कुछ नहीं है। कोई वॉलपेपर खोलें और “%1$s” पर टैप करें।</string>
     <string name="push_default_body">Wallora में नए वॉलपेपर आपका इंतज़ार कर रहे हैं।</string>
+    <string name="about_photo_credits">फ़ोटो श्रेय</string>
+    <string name="photo_credits_intro">कुछ फ़ोटो Creative Commons लाइसेंस के तहत इस्तेमाल की गई हैं और फ़ोन स्क्रीन के लिए क्रॉप की गई हैं। इनके फ़ोटोग्राफ़रों का धन्यवाद:</string>
 </resources>

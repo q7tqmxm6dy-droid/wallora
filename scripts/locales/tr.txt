@@ -305,3 +305,5 @@ plural:notif_body:one|1 yeni duvar kâğıdı ayarlanmaya hazır.
 plural:notif_body:other|%d yeni duvar kâğıdı ayarlanmaya hazır.
 collection_empty_hint|Burada henüz bir şey yok. Bir duvar kâğıdı açıp “%1$s” düğmesine dokunun.
 push_default_body|Wallora'da yeni duvar kâğıtları sizi bekliyor.
+about_photo_credits|Fotoğraf hakları
+photo_credits_intro|Bazı fotoğraflar Creative Commons lisanslarıyla kullanılır ve telefon ekranına sığacak şekilde kırpılmıştır. Fotoğrafçılarına teşekkürler:
